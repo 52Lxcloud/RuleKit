@@ -1,0 +1,90 @@
+name: Package RuleKit
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    outputs:
+      base: ${{ steps.build.outputs.base }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Stage runtime files and build ZIP
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.version | strings' manifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Expected tag v$version to match manifest.json"
+            exit 1
+          fi
+          base="RuleKit-$version"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          mkdir "$RUNNER_TEMP/extension"
+          shopt -s globstar
+          cp --parents manifest.json popup.html assets/icon.png src/**/*.js styles/**/*.css "$RUNNER_TEMP/extension/"
+          cd "$RUNNER_TEMP/extension"
+          zip -qr "../$base.zip" .
+          unzip -tq "../$base.zip" manifest.json popup.html assets/icon.png src/main.js styles/{base,components,tokens}.css
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          path: ${{ runner.temp }}/${{ steps.build.outputs.base }}.zip
+          archive: false
+          overwrite: true
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: release-files
+          overwrite: true
+          if-no-files-found: error
+          path: ${{ runner.temp }}/${{ steps.build.outputs.base }}.zip
+
+  release:
+    needs: package
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release-${{ github.ref }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+      - name: Publish ZIP to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASE: ${{ needs.package.outputs.base }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          test -s "$BASE.zip"
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == false ]]; then
+              gh release view "$tag" --json assets --jq '.assets[].name' > assets.txt
+              grep -Fx "$BASE.zip" assets.txt || {
+                echo "::error::Published release is missing $BASE.zip. Inspect it manually."
+                exit 1
+              }
+              exit 0
+            fi
+          else
+            gh release create "$tag" --verify-tag --draft --title "$tag" --generate-notes
+          fi
+          gh release upload "$tag" "$BASE.zip" --clobber
+          gh release edit "$tag" --draft=false

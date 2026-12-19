@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RuleKit</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="brand">
+        <a class="brand-link" href="https://github.com/52Lxcloud/RuleKit" target="_blank" rel="noopener noreferrer" title="在 GitHub 打开 RuleKit 项目">
+          <img src="assets/icon.png" alt="" class="brand-icon" />
+          <span class="brand-name">RuleKit</span>
+        </a>
+        <span id="connStatus" class="conn-dot" title="连接中"></span>
+      </div>
+
+      <nav class="nav" aria-label="视图切换">
+        <button type="button" class="nav-btn" data-route="add">添加</button>
+        <button type="button" class="nav-btn" data-route="rules">
+          <span>规则</span>
+          <span id="navRuleCount" class="nav-count">0</span>
+        </button>
+        <button type="button" class="nav-icon-btn" data-route="settings" aria-label="设置" title="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <main id="viewRoot" class="view-root"></main>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <div id="pickerRoot"></div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

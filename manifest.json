@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "RuleKit",
+  "version": "1.0.0",
+  "description": "为当前网站设置代理规则，通过本机 MCP 同步至 Clash Party，保存后自动重载。",
+  "homepage_url": "https://github.com/52Lxcloud/RuleKit",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "action": {
+    "default_title": "RuleKit",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "128": "assets/icon.png"
+    }
+  },
+  "icons": {
+    "128": "assets/icon.png"
+  }
+}
